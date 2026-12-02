@@ -350,7 +350,6 @@
                                                                                                                                                                         BRANCHES="$( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" )" || STATUS=false
                                                                                                                                                                         if [[ -n "$BRANCHES" ]]
                                                                                                                                                                         then
-
                                                                                                                                                                             echo 'branches :'
                                                                                                                                                                             while IFS= read -r BRANCH
                                                                                                                                                                             do
