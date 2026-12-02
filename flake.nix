@@ -138,6 +138,7 @@
                                                                                                                                     fi
                                                                                                                                     TERMINAL="$2"
                                                                                                                                     shift 2
+                                                                                                                                    ;;
                                                                                                                                 *)
                                                                                                                                     exit 9
                                                                                                                                     ;;
