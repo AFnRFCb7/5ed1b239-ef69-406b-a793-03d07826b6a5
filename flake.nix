@@ -177,7 +177,7 @@
                                                                                                                                 --argjson STATUS "$STATUS" \
                                                                                                                                 '{
                                                                                                                                     "after" : $AFTER ,
-                                                                                                                                    "before" : $BEFORE"
+                                                                                                                                    "before" : $BEFORE ,
                                                                                                                                     "command" : $COMMAND ,
                                                                                                                                     "exit-code" : $EXIT_CODE ,
                                                                                                                                     "elapsed" : $ELAPSED ,
@@ -189,7 +189,7 @@
                                                                                                                                 }'
                                                                                                                             rm "$STANDARD_ERROR" "$STANDARD_OUTPUT"
                                                                                                                         else
-                                                                                                                            jq --null-input --arg COMMAND "$COMMAND , --argjson EXPORT "$EXPORTS_JSON" --arg name "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" $EXPORTS , "name" : $NAME , "status" : $STATUS }'
+                                                                                                                            jq --null-input --arg COMMAND "$COMMAND --argjson EXPORT "$EXPORTS_JSON" --arg name "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
                                                                                                                         fi
                                                                                                                         if [[ "$TERMINAL" == true ]] && [[ "$STATUS" == false ]]
                                                                                                                         then
