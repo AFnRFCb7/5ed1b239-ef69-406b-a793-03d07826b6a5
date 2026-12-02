@@ -426,11 +426,7 @@
                             in
                                 {
                                     check = check ;
-                                    checks =
-                                        system : runNixOSTest :
-                                            [
-                                                ( check system runNixOSTest { pass = true ; } )
-                                            ] ;
+                                    checks = system : runNixosText : { } ;
                                     implementation = output implementation ;
                                 } ;
             } ;
