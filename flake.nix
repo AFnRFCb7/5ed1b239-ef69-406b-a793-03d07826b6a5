@@ -6,6 +6,22 @@
                 lib =
                     { input ? x : x , output ? x : x } :
                         let
+                            check =
+                                system : runNixosTest : { pass ? true } :
+                                    runNixosTest
+                                        {
+                                            name = "promoter-core" ;
+                                            nodes.client = { ... } : { } ;
+                                            testScript =
+                                                if pass then
+                                                    ''
+                                                        client.wait_for_unit("multi-user.target")
+                                                    ''
+                                                else
+                                                    ''
+                                                        assert False, "Intentional test failure"
+                                                    '' ;
+                                        } ;
                             implementation =
                                 { pkgs , ... } @module :
                                     let
@@ -69,273 +85,299 @@
                                                                                         {
                                                                                             name = "poll" ;
                                                                                             runtimeInputs =
-                                                                                                [
-                                                                                                    pkgs.coreutils
-                                                                                                    (
+                                                                                                let
+                                                                                                    execute =
                                                                                                         pkgs.writeShellApplication
                                                                                                             {
-                                                                                                                name = "launch" ;
-                                                                                                                runtimeInputs =
-                                                                                                                    [
-                                                                                                                        (
-                                                                                                                            pkgs.writeShellApplication
-                                                                                                                                {
-                                                                                                                                    name = "iterate" ;
-                                                                                                                                    runtimeInputs =
-                                                                                                                                        [
-                                                                                                                                            pkgs.jq
-                                                                                                                                            pkgs.yq-go
-                                                                                                                                            (
-                                                                                                                                                pkgs.writeShellApplication
-                                                                                                                                                    {
-                                                                                                                                                        name = "repository" ;
-                                                                                                                                                        runtimeInputs =
-                                                                                                                                                            [
-                                                                                                                                                                pkgs.coreutils
-                                                                                                                                                                pkgs.git
-                                                                                                                                                                pkgs.jq
-                                                                                                                                                                pkgs.yq-go
-                                                                                                                                                                (
-                                                                                                                                                                    pkgs.writeShellApplication
-                                                                                                                                                                        {
-                                                                                                                                                                            name = "branch" ;
-                                                                                                                                                                            runtimeInputs =
-                                                                                                                                                                                [
-                                                                                                                                                                                    pkgs.coreutils
-                                                                                                                                                                                    pkgs.git
-                                                                                                                                                                                    pkgs.jq
-                                                                                                                                                                                    pkgs.nix
-                                                                                                                                                                                    pkgs.yq-go
-                                                                                                                                                                                    (
-                                                                                                                                                                                        pkgs.writeShellApplication
-                                                                                                                                                                                            {
-                                                                                                                                                                                                name = "check" ;
-                                                                                                                                                                                                runtimeInputs = [ pkgs.coreutils pkgs.jq pkgs.nix pkgs.yq-go ] ;
-                                                                                                                                                                                                text =
-                                                                                                                                                                                                    ''
-                                                                                                                                                                                                        mkdir --parents "${ config.promoter.directory }"
-                                                                                                                                                                                                        echo 8144653598843174 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                                                                        BEFORE="$( date +%s )"
-                                                                                                                                                                                                        : "${ "$" }{CHECK:?CHECK must be exported by the calling script}"
-                                                                                                                                                                                                        LOG="$( mktemp --suffix ".yaml" ${ config.promoter.directory }/temporary/XXXXXXXX )"
-                                                                                                                                                                                                        jq --null-input --argjson BEFORE "$BEFORE" '{ "before" : $BEFORE }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                                        DERIVATION="$( nix --extra-experimental-features nix-command eval --raw ".#lib.checks.$CHECK.drvPath" )"
-                                                                                                                                                                                                        if nix build "$DERIVATION" --no-link --show-trace 2>&1 | jq --raw-input --slurp '{ "build" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                                        then
-                                                                                                                                                                                                            STATUS=true
-                                                                                                                                                                                                        else
-                                                                                                                                                                                                            STATUS=false
-                                                                                                                                                                                                        fi
-                                                                                                                                                                                                        export CHECK
-                                                                                                                                                                                                        AFTER="$( date +%s )"
-                                                                                                                                                                                                        ELAPSED=$(( AFTER - BEFORE ))
-                                                                                                                                                                                                        jq --null-input --argjson AFTER "$AFTER" --argjson ELAPSED "$ELAPSED" --argjson STATUS "$STATUS" '{ "after" : $AFTER , "elapsed" : $ELAPSED , "status" : $STATUS }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                                        yq eval --prettyPrint '[ { "name" : strenv(CHECK) , "value" : . } ]' "$LOG"
-                                                                                                                                                                                                        # rm "$LOG"
-                                                                                                                                                                                                        if [[ "$STATUS" == "false" ]]
-                                                                                                                                                                                                        then
-                                                                                                                                                                                                            exit 1
-                                                                                                                                                                                                        fi
-                                                                                                                                                                                                        echo 4914694438984452 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                                                                    '' ;
-                                                                                                                                                                                            }
-                                                                                                                                                                                    )
-                                                                                                                                                                                ] ;
-                                                                                                                                                                            text =
-                                                                                                                                                                                ''
-                                                                                                                                                                                    mkdir --parents "${ config.promoter.directory }"
-                                                                                                                                                                                    echo 4117286539488591 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                                                    BEFORE="$( date +%s )"
-                                                                                                                                                                                    LOG="$( mktemp --suffix ".yaml" ${ config.promoter.directory }/temporary/XXXXXXXX )"
-                                                                                                                                                                                    : "${ "$" }{BRANCH:?BRANCH must be exported by the calling script}"
-                                                                                                                                                                                    STATUS=true
-                                                                                                                                                                                    jq --null-input --argjson BEFORE "$BEFORE" '{ "before" : $BEFORE }' | yq eval --prettyPrint >> "$LOG"
-                                                                                                                                                                                    if git fetch origin "+$TARGET:refs/remotes/origin/$TARGET" 2>&1 | jq --raw-input --slurp '{ "fetch" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                    then
-                                                                                                                                                                                        BOOTSTRAP=false
-                                                                                                                                                                                    else
-                                                                                                                                                                                        if git show-ref --verify --quiet "refs/remotes/origin/$TARGET"
-                                                                                                                                                                                        then
-                                                                                                                                                                                            BOOTSTRAP=false
-                                                                                                                                                                                            STATUS=false
-                                                                                                                                                                                        else
-                                                                                                                                                                                            BOOTSTRAP=true
-                                                                                                                                                                                            git switch --orphan "$TARGET" > /dev/null 2>&1
-                                                                                                                                                                                            git commit -m "" --allow-empty --allow-empty-message > /dev/null 2>&1
-                                                                                                                                                                                            git push origin "HEAD:$TARGET" > /dev/null 2>&1
-                                                                                                                                                                                            git fetch origin "+$TARGET:refs/remotes/origin/$TARGET" > /dev/null 2>&1
-                                                                                                                                                                                        fi
-                                                                                                                                                                                    fi
-                                                                                                                                                                                    jq --null-input --argjson BOOTSTRAP "$BOOTSTRAP" '{ "bootstrap" : $BOOTSTRAP }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                    if ! git switch --detach "refs/remotes/origin/${ "$" }{BRANCH}" 2>&1 | jq --raw-input --slurp '{ "switch" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                    then
-                                                                                                                                                                                        STATUS=false
-                                                                                                                                                                                    fi
-                                                                                                                                                                                    if [[ "$STATUS" == "true" ]]
-                                                                                                                                                                                    then
-                                                                                                                                                                                        if ! git rebase "origin/$TARGET" 2>&1 | jq --raw-input --slurp '{ "rebase" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                        then
-                                                                                                                                                                                            STATUS=false
-                                                                                                                                                                                        fi
-                                                                                                                                                                                        if [[ "$STATUS" == "true" ]]
-                                                                                                                                                                                        then
-                                                                                                                                                                                            echo 'checks :' >> "$LOG"
-                                                                                                                                                                                            LOG_CHECK="$( mktemp --suffix ".yaml" )"
-                                                                                                                                                                                            while IFS= read -r CHECK
-                                                                                                                                                                                            do
-                                                                                                                                                                                                export CHECK
-                                                                                                                                                                                                if ! check | yq eval --prettyPrint '[ { "name" : strenv("CHECK") , "value" : . } ]' >> "$LOG_CHECK"
-                                                                                                                                                                                                then
-                                                                                                                                                                                                    STATUS=false
-                                                                                                                                                                                                fi
-                                                                                                                                                                                            done < <( nix eval --json .#lib.checks | jq -r 'keys[]' )
-                                                                                                                                                                                            yq eval --prettyPrint '.' "$LOG_CHECK" >> "$LOG"
-                                                                                                                                                                                            # rm "$LOG_CHECK"
-                                                                                                                                                                                            if [[ "$STATUS" == "true" ]]
-                                                                                                                                                                                            then
-                                                                                                                                                                                                if ! nix flake check --show-trace 2>&1 | jq --raw-input --slurp '{ "check" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                                then
-                                                                                                                                                                                                    STATUS=false
-                                                                                                                                                                                                fi
-                                                                                                                                                                                                if [[ "$STATUS" == "true" ]]
-                                                                                                                                                                                                then
-                                                                                                                                                                                                    if git push origin "HEAD:refs/heads/$TARGET" 2>&1 | jq --raw-input --slurp '{ "push" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                                    then
-                                                                                                                                                                                                        git push origin "HEAD:refs/heads/$SUCCESS$BRANCH" > /dev/null 2>&1
-                                                                                                                                                                                                    else
-                                                                                                                                                                                                        STATUS=false
-                                                                                                                                                                                                    fi
-                                                                                                                                                                                                fi
-                                                                                                                                                                                            fi
-                                                                                                                                                                                        fi
-                                                                                                                                                                                    fi
-                                                                                                                                                                                    if [[ "$STATUS" == "false" ]]
-                                                                                                                                                                                    then
-                                                                                                                                                                                        git push origin "HEAD:refs/heads/$FAILURE$BRANCH" > /dev/null 2>&1
-                                                                                                                                                                                    fi
-                                                                                                                                                                                    git push origin "$BRANCH" --delete > /dev/null 2>&1
-                                                                                                                                                                                    AFTER="$( date +%s )"
-                                                                                                                                                                                    ELAPSED=$(( AFTER - BEFORE ))
-                                                                                                                                                                                    jq --null-input --argjson AFTER "$AFTER" --argjson ELAPSED "$ELAPSED" --argjson STATUS "$STATUS" '{ "after" : $AFTER , "elapsed" : $ELAPSED , "status" : $STATUS }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                                    yq eval --prettyPrint "$LOG"
-                                                                                                                                                                                    # rm "$LOG"
-                                                                                                                                                                                    echo 5381847195543478 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                                                '' ;
-                                                                                                                                                                        }
-                                                                                                                                                                )
-                                                                                                                                                            ] ;
-                                                                                                                                                        text =
-                                                                                                                                                            ''
-                                                                                                                                                                mkdir --parents ${ config.promoter.directory }/temporary
-                                                                                                                                                                echo 6693846229398274 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                                BEFORE="$( date +%s )"
-                                                                                                                                                                LOG="$( mktemp --suffix ".yaml" ${ config.promoter.directory }/temporary/XXXXXXXX )"
-                                                                                                                                                                jq --null-input --argjson BEFORE "$BEFORE" '{ "before" : $BEFORE }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                JSON="$( mktemp --suffix ".json" ${ config.promoter.directory }/temporary/XXXXXXXX )"
-                                                                                                                                                                jq '.' > "$JSON"
-                                                                                                                                                                NAME="$( jq --raw-output ".name" "$JSON" )"
-                                                                                                                                                                mkdir --parents "${ config.promoter.directory }/polling/$NAME"
-                                                                                                                                                                cd "${ config.promoter.directory }/polling/$NAME"
-                                                                                                                                                                if [[ ! -d .git ]]
-                                                                                                                                                                then
-                                                                                                                                                                    git init 2>&1 | jq --raw-input --slurp '{ "git-init" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                fi
-                                                                                                                                                                SSH_COMMAND="$( jq --raw-output '.value.committer["ssh-command"]' "$JSON" )"
-                                                                                                                                                                git config core.sshCommand "$SSH_COMMAND"
-                                                                                                                                                                EMAIL="$( jq --raw-output '.value.committer.email' "$JSON" )"
-                                                                                                                                                                git config user.email "$EMAIL"
-                                                                                                                                                                NAME="$( jq --raw-output '.value.committer.name' "$JSON" )"
-                                                                                                                                                                git config user.name "$NAME"
-                                                                                                                                                                git config remote.origin.prune true
-                                                                                                                                                                URL="$( jq --raw-output '.value.url' "$JSON" )"
-                                                                                                                                                                if git remote get-url origin > /dev/null 2>&1
-                                                                                                                                                                then
-                                                                                                                                                                    git remote set-url origin "$URL"
-                                                                                                                                                                else
-                                                                                                                                                                    git remote add origin "$URL"
-                                                                                                                                                                fi
-                                                                                                                                                                PREPARATION="$( jq --raw-output '.value.branch.preparation' "$JSON" )"
-                                                                                                                                                                TARGET="$( jq --raw-output '.value.branch.target' "$JSON" )"
-                                                                                                                                                                export TARGET
-                                                                                                                                                                SUCCESS="$( jq --raw-output '.value.branch.success' "$JSON" )"
-                                                                                                                                                                export SUCCESS
-                                                                                                                                                                FAILURE="$( jq --raw-output '.value.branch.failure' "$JSON" )"
-                                                                                                                                                                export FAILURE
-                                                                                                                                                                if git fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*" 2>&1 | jq --raw-input --slurp '{ "git-fetch" : . }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                then
-                                                                                                                                                                    echo 'branches :' >> "$LOG"
-                                                                                                                                                                    LOG_BRANCHES="$( mktemp --suffix ".yaml" )"
-                                                                                                                                                                    while IFS= read -r BRANCH
-                                                                                                                                                                    do
-                                                                                                                                                                        export BRANCH
-                                                                                                                                                                        branch | yq eval --prettyPrint '[ { "name" : strenv(BRANCH) , "value" : . } ]' >> "$LOG_BRANCHES"
-                                                                                                                                                                    done < <( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" )
-                                                                                                                                                                    yq eval --prettyPrint '.' "$LOG_BRANCHES" >> "$LOG"
-                                                                                                                                                                    # rm "$LOG_BRANCHES"
-                                                                                                                                                                fi
-                                                                                                                                                                AFTER="$( date +%s )"
-                                                                                                                                                                ELAPSED=$(( AFTER - BEFORE ))
-                                                                                                                                                                jq --null-input --argjson AFTER "$AFTER" --argjson ELAPSED "$ELAPSED" '{ "after" : $AFTER , "elapsed" : $ELAPSED }' | yq eval --prettyPrint '.' >> "$LOG"
-                                                                                                                                                                yq eval --prettyPrint '[.]' "$LOG"
-                                                                                                                                                                # rm "$JSON" "$LOG"
-                                                                                                                                                                echo 6773334943312796 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                            '' ;
-                                                                                                                                                    }
-                                                                                                                                            )
-                                                                                                                                        ] ;
-                                                                                                                                    text =
-                                                                                                                                        let
-                                                                                                                                            mapper =
-                                                                                                                                                name : value :
-                                                                                                                                                    ''
-                                                                                                                                                        mkdir --parents "${ config.promoter.directory }"
-                                                                                                                                                        echo 7545427936746969 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                        # shellcheck disable=SC2129
-                                                                                                                                                        jq '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | yq eval --prettyPrint '[.]' >> ${ config.promoter.directory }/log.yaml
-                                                                                                                                                        echo 3412214349447349 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                                    '' ;
-                                                                                                                                            in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
-                                                                                                                                }
-                                                                                                                        )
-                                                                                                                        (
-                                                                                                                            pkgs.writeShellApplication
-                                                                                                                                {
-                                                                                                                                    name = "proceed" ;
-                                                                                                                                    runtimeInputs = [ pkgs.coreutils pkgs.flock ] ;
-                                                                                                                                    text =
-                                                                                                                                        ''
-                                                                                                                                            mkdir --parents "${ config.promoter.directory }"
-                                                                                                                                            echo 1332378963675373 >> "${ config.promoter.directory }/error.log"
-                                                                                                                                            exec 186> "${ config.promoter.directory }/control.lock"
-                                                                                                                                            flock -x 186
-                                                                                                                                            if [[ ! -f "${ config.promoter.directory }/control.asc" ]]
-                                                                                                                                            then
-                                                                                                                                                echo POLL > "${ config.promoter.directory }/control.asc"
-                                                                                                                                            fi
-                                                                                                                                            STATE="$( cat "${ config.promoter.directory }/control.asc" )"
-                                                                                                                                            echo 7247843887523245 "$STATE" >> "${ config.promoter.directory }/error.log"
-                                                                                                                                            if [[ "$STATE" != "POLL" ]]
-                                                                                                                                            then
-                                                                                                                                                exit 1
-                                                                                                                                            fi
-                                                                                                                                        '' ;
-                                                                                                                                }
-                                                                                                                        )
-                                                                                                                    ] ;
+                                                                                                                name = "execute" ;
+                                                                                                                runtimeInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.yq-go ] ;
                                                                                                                 text =
                                                                                                                     ''
-                                                                                                                        echo "5659558266223132" >> "${ config.promoter.directory }/error.log"
-                                                                                                                        mkdir --parents "${ config.promoter.directory }"
-                                                                                                                        echo "$$" > "${ config.promoter.directory }/control.pid"
-                                                                                                                        while proceed
+                                                                                                                        exports=()
+                                                                                                                        while [[ "$#" -gt 0 ]]
                                                                                                                         do
-                                                                                                                            iterate
+                                                                                                                            case "$1" in
+                                                                                                                                --command)
+                                                                                                                                    if [[ "$#" -lt 2 ]]
+                                                                                                                                    then
+                                                                                                                                        exit 9
+                                                                                                                                    fi
+                                                                                                                                    COMMAND="$2"
+                                                                                                                                    shift 2
+                                                                                                                                    ;;
+                                                                                                                                --export)
+                                                                                                                                    if [[ "$#" -lt 3 ]]
+                                                                                                                                    then
+                                                                                                                                        exit 9
+                                                                                                                                    fi
+                                                                                                                                    NAME="$2"
+                                                                                                                                    VALUE="$3"
+                                                                                                                                    exports+=( "$NAME=$VALUE" )
+                                                                                                                                    shift 3
+                                                                                                                                    ;;
+                                                                                                                                --name)
+                                                                                                                                    if [[ "$#" -lt 2 ]]
+                                                                                                                                    then
+                                                                                                                                        exit 9
+                                                                                                                                    fi
+                                                                                                                                    NAME="$2"
+                                                                                                                                    shift 2
+                                                                                                                                    ;;
+                                                                                                                                --status)
+                                                                                                                                    if [[ "$#" -lt 2 ]]
+                                                                                                                                    then
+                                                                                                                                        exit 9
+                                                                                                                                    fi
+                                                                                                                                    STATUS="$2"
+                                                                                                                                    shift 2
+                                                                                                                                    ;;
+                                                                                                                                --terminal
+                                                                                                                                    if [[ "$#" -lt 2 ]]
+                                                                                                                                    then
+                                                                                                                                        exit 9
+                                                                                                                                    fi
+                                                                                                                                    TERMINAL="$2"
+                                                                                                                                    shift 2
+                                                                                                                                *)
+                                                                                                                                    exit 9
+                                                                                                                                    ;;
+                                                                                                                            esac
                                                                                                                         done
-                                                                                                                        echo "6579233241966981" >> "${ config.promoter.directory }/error.log"
+                                                                                                                        EXPORTS_JSON="$( jq --null-input --args '$ARGS.positional | map(capture("^(?<name>[^=]+)=(?<value>.*)$") | { (.name) : .value } ) | add // {}' "${ "$" }{exports[@]}" )"
+                                                                                                                        if [[ "$STATUS" == true ]]
+                                                                                                                        then
+                                                                                                                            mkdir --parents "${ config.promoter.directory }/temporary"
+                                                                                                                            BEFORE="$( date +%s )"
+                                                                                                                            STANDARD_ERROR="$( mktemp "${ config.promoter.directory }/temporary/XXXXXXXX" )"
+                                                                                                                            STANDARD_OUTPUT="$( mktemp "${ config.promoter.directory }/temporary/XXXXXXXX" )"
+                                                                                                                            for EXPORT in "${ "$" }{exports[@]}"
+                                                                                                                            do
+                                                                                                                                export "$EXPORT"
+                                                                                                                            done
+                                                                                                                            if bash -c "$COMMAND" > "$STANDARD_OUTPUT" 2> "$STANDARD_ERROR"
+                                                                                                                            then
+                                                                                                                                EXIT_CODE="$?"
+                                                                                                                            else
+                                                                                                                                EXIT_CODE="$?"
+                                                                                                                            fi
+                                                                                                                            AFTER="$( date +%s )"
+                                                                                                                            ELAPSED=$(( AFTER - BEFORE ))
+                                                                                                                            jq \
+                                                                                                                                --null-input \
+                                                                                                                                --argjson AFTER "$AFTER" \
+                                                                                                                                --argjson BEFORE "$BEFORE" \
+                                                                                                                                --arg COMMAND "$COMMAND" \
+                                                                                                                                --argjson ELAPSED "$ELAPSED" \
+                                                                                                                                --argjson EXIT_CODE "$EXIT_CODE" \
+                                                                                                                                --argjson EXPORTS "$EXPORTS_JSON" \
+                                                                                                                                --arg NAME "$NAME" \
+                                                                                                                                --rawfile STANDARD_ERROR "$STANDARD_ERROR" \
+                                                                                                                                --rawfile STANDARD_OUTPUT "$STANDARD_OUTPUT" \
+                                                                                                                                --argjson STATUS "$STATUS" \
+                                                                                                                                '{
+                                                                                                                                    "after" : $AFTER ,
+                                                                                                                                    "before" : $BEFORE"
+                                                                                                                                    "command" : $COMMAND ,
+                                                                                                                                    "exit-code" : $EXIT_CODE ,
+                                                                                                                                    "elapsed" : $ELAPSED ,
+                                                                                                                                    "exports" : $EXPORTS ,
+                                                                                                                                    "name" : $NAME ,
+                                                                                                                                    "standard-error" : $STANDARD_ERROR ,
+                                                                                                                                    "standard-output" : $STANDARD_OUTPUT ,
+                                                                                                                                    "status" : $STATUS
+                                                                                                                                }'
+                                                                                                                            rm "$STANDARD_ERROR" "$STANDARD_OUTPUT"
+                                                                                                                        else
+                                                                                                                            jq --null-input --arg COMMAND "$COMMAND , --argjson EXPORT "$EXPORTS_JSON" --arg name "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" $EXPORTS , "name" : $NAME , "status" : $STATUS }'
+                                                                                                                        fi
+                                                                                                                        if [[ "$TERMINAL" == true ]] && [[ "$STATUS" == false ]]
+                                                                                                                        then
+                                                                                                                            exit 9
+                                                                                                                        else
+                                                                                                                            exit "$EXIT_CODE"
+                                                                                                                        fi
                                                                                                                     '' ;
-                                                                                                            }
-                                                                                                    )
-                                                                                                ] ;
+                                                                                                            } ;
+                                                                                                    in
+                                                                                                        [
+                                                                                                            execute
+                                                                                                            pkgs.coreutils
+                                                                                                            (
+                                                                                                                pkgs.writeShellApplication
+                                                                                                                    {
+                                                                                                                        name = "launch" ;
+                                                                                                                        runtimeInputs =
+                                                                                                                            [
+                                                                                                                                (
+                                                                                                                                    pkgs.writeShellApplication
+                                                                                                                                        {
+                                                                                                                                            name = "iterate" ;
+                                                                                                                                            runtimeInputs =
+                                                                                                                                                [
+                                                                                                                                                    pkgs.jq
+                                                                                                                                                    pkgs.yq-go
+                                                                                                                                                    (
+                                                                                                                                                        pkgs.writeShellApplication
+                                                                                                                                                            {
+                                                                                                                                                                name = "repository" ;
+                                                                                                                                                                runtimeInputs =
+                                                                                                                                                                    [
+                                                                                                                                                                        pkgs.coreutils
+                                                                                                                                                                        pkgs.git
+                                                                                                                                                                        pkgs.jq
+                                                                                                                                                                        pkgs.yq-go
+                                                                                                                                                                        (
+                                                                                                                                                                            pkgs.writeShellApplication
+                                                                                                                                                                                {
+                                                                                                                                                                                    name = "branch" ;
+                                                                                                                                                                                    runtimeInputs =
+                                                                                                                                                                                        [
+                                                                                                                                                                                            execute
+                                                                                                                                                                                            pkgs.coreutils
+                                                                                                                                                                                            pkgs.git
+                                                                                                                                                                                            pkgs.jq
+                                                                                                                                                                                            pkgs.nix
+                                                                                                                                                                                            pkgs.yq-go
+                                                                                                                                                                                            (
+                                                                                                                                                                                                pkgs.writeShellApplication
+                                                                                                                                                                                                    {
+                                                                                                                                                                                                        name = "bootstrap" ;
+                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.git ] ;
+                                                                                                                                                                                                        text =
+                                                                                                                                                                                                            ''
+                                                                                                                                                                                                                STATUS=true
+                                                                                                                                                                                                                execute --command 'git switch --orphan "$TARGET"' --name "switch" --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                                                execute --command 'git commit -m "" --allow-empty --allow-empty-message' --name "commit" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                                                execute --command 'git push origin "HEAD:$TARGET"' --name "push" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                                                execute --command 'git fetch origin "+$TARGET:refs/remotes/origin/$TARGET"' --name "fetch" --status "$STATUS" --terminal true
+                                                                                                                                                                                                            '' ;
+                                                                                                                                                                                                    }
+                                                                                                                                                                                            )
+                                                                                                                                                                                            (
+                                                                                                                                                                                                pkgs.writeShellApplication
+                                                                                                                                                                                                    {
+                                                                                                                                                                                                        name = "check" ;
+                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.jq pkgs.nix pkgs.yq-go ] ;
+                                                                                                                                                                                                        text =
+                                                                                                                                                                                                            ''
+                                                                                                                                                                                                                : "${ "$" }{CHECK:?CHECK must be exported by the calling script}"
+                                                                                                                                                                                                                STATUS=true
+                                                                                                                                                                                                                execute --command 'nix --extra-experimental-features nix-command eval --raw ".#lib.checks.$CHECK.drvPath' --name eval --export CHECK --status "STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                                                execute --command 'nix build "$DERIVATION" --no-link --show-trace' --name "build" --export DERIVATION 'nix --extra-experimental-features nix-command eval --raw ".#lib.checks.$CHECK.drvPath'" --status "$STATUS" --terminal true
+                                                                                                                                                                                                            '' ;
+                                                                                                                                                                                                    }
+                                                                                                                                                                                            )
+                                                                                                                                                                                        ] ;
+                                                                                                                                                                                    text =
+                                                                                                                                                                                        ''
+                                                                                                                                                                                            : "${ "$" }{BRANCH:?BRANCH must be exported by the calling script}"
+                                                                                                                                                                                            STATUS=true
+                                                                                                                                                                                            execute --command 'git fetch origin "+$TARGET:refs/remotes/origin/$TARGET"' --name "fetch" --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                            if [[ "$STATUS" == false ]]
+                                                                                                                                                                                            then
+                                                                                                                                                                                                STATUS=true
+                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | yq eval --prettyPrint '{ "bootstrap" : . }' || STATUS=false
+                                                                                                                                                                                            fi
+                                                                                                                                                                                            execute --command 'git switch --detach "refs/remotes/origin/${ "$" }{BRANCH}"' --name "switch" --export BRANCH "$BRANCH" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                            execute --command 'git rebase "origin/$TARGET"' --name rebase --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                            echo "checks:
+                                                                                                                                                                                            while IFS= read -r CHECK
+                                                                                                                                                                                            do
+                                                                                                                                                                                                execute --command 'check' --name "$CHECK" --export CHECK "$CHECK" --status "$STATUS" --terminal false | yq eval --prettyPrint '[ . ]' || STATUS=false
+                                                                                                                                                                                            done < <( nix eval --json .#lib.checks | jq -r 'keys[]' )
+                                                                                                                                                                                            execute --command 'nix flake check --show-trace' --name "check" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                            execute --command 'git push origin "HEAD:refs/heads/$TARGET"' --name "push" --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                            execute --command 'git push origin "HEAD:refs/heads/$SUCCESS$BRANCH"' --name "success" --export BRANCH "$BRANCH --export SUCCESS "$SUCCESS" --status ! "$STATUS" --terminal false || true
+                                                                                                                                                                                            execute --command 'git push origin "HEAD:refs/heads/$FAILURE$BRANCH"' --name "failure" --export BRANCH "$BRANCH --export FAILURE "$FAILURE" --status ! "$STATUS" --terminal false || true
+                                                                                                                                                                                            execute --command 'git push origin "$BRANCH" --delete' --name "delete" --export BRANCH "$BRANCH" --status true --terminal true
+                                                                                                                                                                                        '' ;
+                                                                                                                                                                                }
+                                                                                                                                                                        )
+                                                                                                                                                                    ] ;
+                                                                                                                                                                text =
+                                                                                                                                                                    ''
+                                                                                                                                                                        STATUS=true
+                                                                                                                                                                        mkdir --parents "${ config.promoter.directory }/temporary
+                                                                                                                                                                        JSON="$( mktemp --suffix ".json" ${ config.promoter.directory }/temporary/XXXXXXXX )"
+                                                                                                                                                                        jq '.' > "$JSON"
+                                                                                                                                                                        NAME="$( jq --raw-output ".name" "$JSON" )"
+                                                                                                                                                                        execute --command 'mkdir --parents "${ config.promoter.directory }/polling/$NAME"' --name "mkdir" --export NAME "$NAME" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        cd "${ config.promoter.directory }/polling/$NAME"
+                                                                                                                                                                        execute --command 'git init' --name "init" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        SSH_COMMAND="$( jq --raw-output '.value.committer["ssh-command"]' "$JSON" )"
+                                                                                                                                                                        execute --command 'git config core.sshCommand "$SSH_COMMAND"' --name "ssh-command" --export SSH_COMMAND "$SSH_COMMAND" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        EMAIL="$( jq --raw-output '.value.committer.email' "$JSON" )"
+                                                                                                                                                                        execute --command 'git config user.email "$EMAIL"' --name "email" --export EMAIL "$EMAIL" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        NAME="$( jq --raw-output '.value.committer.name' "$JSON" )"
+                                                                                                                                                                        execute --command 'git config user.name "$NAME"' --name "name" --export NAME "$NAME" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        execute --command 'git config remote.origin.prune true' --name "prune" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        URL="$( jq --raw-output '.value.url' "$JSON" )"
+                                                                                                                                                                        if execute --command 'git remote get-url origin' --name "get-url" --status "$STATUS" --terminal false
+                                                                                                                                                                        then
+                                                                                                                                                                            execute --command 'git remote set-url origin "$URL"' --name "set-url" --export URL "$URL" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        else
+                                                                                                                                                                            execute --command 'git remote add origin "$URL"' --name "add" --export URL "$URL --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        fi
+                                                                                                                                                                        PREPARATION="$( jq --raw-output '.value.branch.preparation' "$JSON" )"
+                                                                                                                                                                        TARGET="$( jq --raw-output '.value.branch.target' "$JSON" )"
+                                                                                                                                                                        SUCCESS="$( jq --raw-output '.value.branch.success' "$JSON" )"
+                                                                                                                                                                        FAILURE="$( jq --raw-output '.value.branch.failure' "$JSON" )"
+                                                                                                                                                                        execute --command 'git fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*"' --name "fetch" --export PREPARATION "$PREPARATION" --status "$STATUS" terminal false || STATUS=false"
+                                                                                                                                                                        then
+                                                                                                                                                                            echo 'branches :'
+                                                                                                                                                                            LOG_BRANCHES="$( mktemp --suffix ".yaml" )"
+                                                                                                                                                                            while IFS= read -r BRANCH
+                                                                                                                                                                            do
+                                                                                                                                                                                export BRANCH
+                                                                                                                                                                                execute --command "branch" --name "$BRANCH" --export BRANCH "$BRANCH" --status true --terminal true | yq eval --prettyPrint '[ { "name" : strenv(BRANCH) , "value" : . } ]' >> "$LOG_BRANCHES"
+                                                                                                                                                                            done < <( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" )
+                                                                                                                                                                        fi
+                                                                                                                                                                    '' ;
+                                                                                                                                                            }
+                                                                                                                                                    )
+                                                                                                                                                ] ;
+                                                                                                                                            text =
+                                                                                                                                                let
+                                                                                                                                                    mapper =
+                                                                                                                                                        name : value :
+                                                                                                                                                            ''
+                                                                                                                                                                jq '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | yq eval --prettyPrint '[.]'
+                                                                                                                                                            '' ;
+                                                                                                                                                    in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
+                                                                                                                                        }
+                                                                                                                                )
+                                                                                                                                (
+                                                                                                                                    pkgs.writeShellApplication
+                                                                                                                                        {
+                                                                                                                                            name = "proceed" ;
+                                                                                                                                            runtimeInputs = [ pkgs.coreutils pkgs.flock ] ;
+                                                                                                                                            text =
+                                                                                                                                                ''
+                                                                                                                                                    exec 186> "${ config.promoter.directory }/control.lock"
+                                                                                                                                                    flock -x 186
+                                                                                                                                                    if [[ ! -f "${ config.promoter.directory }/control.asc" ]]
+                                                                                                                                                    then
+                                                                                                                                                        echo POLL > "${ config.promoter.directory }/control.asc"
+                                                                                                                                                    fi
+                                                                                                                                                    STATE="$( cat "${ config.promoter.directory }/control.asc" )"
+                                                                                                                                                    if [[ "$STATE" != "POLL" ]]
+                                                                                                                                                    then
+                                                                                                                                                        exit 1
+                                                                                                                                                    fi
+                                                                                                                                                '' ;
+                                                                                                                                        }
+                                                                                                                                )
+                                                                                                                            ] ;
+                                                                                                                        text =
+                                                                                                                            ''
+                                                                                                                                while proceed
+                                                                                                                                do
+                                                                                                                                    iterate
+                                                                                                                                done
+                                                                                                                            '' ;
+                                                                                                                    }
+                                                                                                            )
+                                                                                                        ] ;
                                                                                             text =
                                                                                                 ''
                                                                                                     if [[ -e "${ config.promoter.directory }" ]]
@@ -383,10 +425,12 @@
                                                 } ;
                             in
                                 {
+                                    check = check ;
                                     checks =
-                                        {
-                                            failure = builtins.throw "2351861224366759" ;
-                                        } ;
+                                        system : runNixOSTest :
+                                            [
+                                                ( check system runNixOSTest { pass = true ; } )
+                                            ] ;
                                     implementation = output implementation ;
                                 } ;
             } ;
