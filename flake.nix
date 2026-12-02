@@ -347,15 +347,17 @@
                                                                                                                                                                         FAILURE="$( jq --raw-output '.value.branch.failure' "$JSON" )"
                                                                                                                                                                         # shellcheck disable=SC2016
                                                                                                                                                                         execute --command 'git fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*"' --name "fetch" --export PREPARATION "$PREPARATION" --status "$STATUS" terminal false || STATUS=false"
+                                                                                                                                                                        BRANCHES="$( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" )" || STATUS=false
+                                                                                                                                                                        if [[ -n "$BRANCHES" ]]
                                                                                                                                                                         then
+
                                                                                                                                                                             echo 'branches :'
-                                                                                                                                                                            LOG_BRANCHES="$( mktemp --suffix ".yaml" )"
                                                                                                                                                                             while IFS= read -r BRANCH
                                                                                                                                                                             do
                                                                                                                                                                                 export BRANCH
                                                                                                                                                                                 # shellcheck disable=SC2016
                                                                                                                                                                                 execute --command "branch" --name "$BRANCH" --export BRANCH "$BRANCH" --status true --terminal true | yq eval --prettyPrint '[ { "name" : strenv(BRANCH) , "value" : . } ]' >> "$LOG_BRANCHES"
-                                                                                                                                                                            done < <( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" )
+                                                                                                                                                                            done <<< "$BRANCHES"
                                                                                                                                                                         fi
                                                                                                                                                                     '' ;
                                                                                                                                                             }
