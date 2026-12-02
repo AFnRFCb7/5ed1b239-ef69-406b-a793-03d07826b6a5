@@ -153,6 +153,7 @@
                                                                                                                             STANDARD_OUTPUT="$( mktemp "${ config.promoter.directory }/temporary/XXXXXXXX" )"
                                                                                                                             for EXPORT in "${ "$" }{exports[@]}"
                                                                                                                             do
+                                                                                                                                # shellcheck disable=SC2163
                                                                                                                                 export "$EXPORT"
                                                                                                                             done
                                                                                                                             if bash -c "$COMMAND" > "$STANDARD_OUTPUT" 2> "$STANDARD_ERROR"
