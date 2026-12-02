@@ -131,7 +131,7 @@
                                                                                                                                     STATUS="$2"
                                                                                                                                     shift 2
                                                                                                                                     ;;
-                                                                                                                                --terminal
+                                                                                                                                --terminal)
                                                                                                                                     if [[ "$#" -lt 2 ]]
                                                                                                                                     then
                                                                                                                                         exit 9
