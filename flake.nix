@@ -409,7 +409,7 @@
                                                                                 type = lib.types.package ;
                                                                             } ;
                                                                 } ;
-                                                            directory = lib.mkOption { default = "/run/promoter" ; type = lib.types.str ; } ;
+                                                            directory = lib.mkOption { default = "/tmp/run/promoter" ; type = lib.types.str ; } ;
                                                             polling =
                                                                 lib.mkOption
                                                                     {
