@@ -287,7 +287,6 @@
                                                                                                                                                                                             if [[ "$STATUS" == false ]]
                                                                                                                                                                                             then
                                                                                                                                                                                                 STATUS=true
-
                                                                                                                                                                                                 # shellcheck disable=SC2016
                                                                                                                                                                                                 execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --sort-keys '{ "bootstrap" : . }' || STATUS=false
                                                                                                                                                                                             fi
@@ -325,6 +324,7 @@
                                                                                                                                                                         JSON="$( mktemp --suffix ".json" ${ config.promoter.directory }/temporary/XXXXXXXX )"
                                                                                                                                                                         jq --sort-keys '.' > "$JSON"
                                                                                                                                                                         NAME="$( jq --raw-output --sort-keys ".name" "$JSON" )"
+                                                                                                                                                                        jq --null-input --sort-keys --arg NAME "$NAME" '{ "name" : $NAME }'
                                                                                                                                                                         # shellcheck disable=SC2016
                                                                                                                                                                         execute --command 'mkdir --parents "${ config.promoter.directory }/polling/$NAME"' --name "mkdir" --export NAME "$NAME" --status "$STATUS" --terminal false || STATUS=false
                                                                                                                                                                         cd "${ config.promoter.directory }/polling/$NAME"
