@@ -190,7 +190,7 @@
                                                                                                                                 }'
                                                                                                                             rm "$STANDARD_ERROR" "$STANDARD_OUTPUT"
                                                                                                                         else
-                                                                                                                            jq --null-input --arg COMMAND "$COMMAND" --argjson EXPORTS "$EXPORTS_JSON" --arg name "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
+                                                                                                                            jq --null-input --arg COMMAND "$COMMAND" --argjson EXPORTS "$EXPORTS_JSON" --arg NAME "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
                                                                                                                         fi
                                                                                                                         if [[ "$TERMINAL" == true ]] && [[ "$STATUS" == false ]]
                                                                                                                         then
