@@ -406,14 +406,14 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate
+                                                                                                                                iterate | jq --slurp '[.]'
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    launch
+                                                                                                    launch | jq --slurp '[.]'
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
