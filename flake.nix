@@ -402,7 +402,7 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate
+                                                                                                                                iterate | jq --slurp '.'
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
