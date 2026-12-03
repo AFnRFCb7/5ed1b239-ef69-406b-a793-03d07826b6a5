@@ -406,7 +406,7 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate | jq --slurp '.'
+                                                                                                                                iterate
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
