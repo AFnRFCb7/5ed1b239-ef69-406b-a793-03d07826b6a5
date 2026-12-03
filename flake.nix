@@ -90,7 +90,7 @@
                                                                                                         pkgs.writeShellApplication
                                                                                                             {
                                                                                                                 name = "execute" ;
-                                                                                                                runtimeInputs = [ pkgs.bash pkgs.coreutils pkgs.jq pkgs.yq-go ] ;
+                                                                                                                runtimeInputs = [ pkgs.bash pkgs.coreutils pkgs.jq ] ;
                                                                                                                 text =
                                                                                                                     ''
                                                                                                                         exports=()
@@ -149,8 +149,8 @@
                                                                                                                         then
                                                                                                                             mkdir --parents "${ config.promoter.directory }/temporary"
                                                                                                                             BEFORE="$( date +%s )"
-                                                                                                                            STANDARD_ERROR="$( mktemp "${ config.promoter.directory }/temporary/XXXXXXXX" )"
-                                                                                                                            STANDARD_OUTPUT="$( mktemp "${ config.promoter.directory }/temporary/XXXXXXXX" )"
+                                                                                                                            STANDARD_ERROR="$( mktemp --suffix ".standard-error" "${ config.promoter.directory }/temporary/XXXXXXXX" )"
+                                                                                                                            STANDARD_OUTPUT="$( mktemp --suffix ".standard-output" "${ config.promoter.directory }/temporary/XXXXXXXX" )"
                                                                                                                             for EXPORT in "${ "$" }{exports[@]}"
                                                                                                                             do
                                                                                                                                 # shellcheck disable=SC2163
@@ -217,7 +217,6 @@
                                                                                                                                             runtimeInputs =
                                                                                                                                                 [
                                                                                                                                                     pkgs.jq
-                                                                                                                                                    pkgs.yq-go
                                                                                                                                                     (
                                                                                                                                                         pkgs.writeShellApplication
                                                                                                                                                             {
@@ -239,7 +238,6 @@
                                                                                                                                                                                             pkgs.git
                                                                                                                                                                                             pkgs.jq
                                                                                                                                                                                             pkgs.nix
-                                                                                                                                                                                            pkgs.yq-go
                                                                                                                                                                                             (
                                                                                                                                                                                                 pkgs.writeShellApplication
                                                                                                                                                                                                     {
@@ -263,7 +261,7 @@
                                                                                                                                                                                                 pkgs.writeShellApplication
                                                                                                                                                                                                     {
                                                                                                                                                                                                         name = "check" ;
-                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.jq pkgs.nix pkgs.yq-go ] ;
+                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.jq pkgs.nix ] ;
                                                                                                                                                                                                         text =
                                                                                                                                                                                                             ''
                                                                                                                                                                                                                 : "${ "$" }{CHECK:?CHECK must be exported by the calling script}"
@@ -286,7 +284,7 @@
                                                                                                                                                                                             then
                                                                                                                                                                                                 STATUS=true
                                                                                                                                                                                                 # shellcheck disable=SC2016
-                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | yq eval --prettyPrint '{ "bootstrap" : . }' || STATUS=false
+                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
                                                                                                                                                                                             fi
                                                                                                                                                                                             # shellcheck disable=SC2016
                                                                                                                                                                                             execute --command 'git switch --detach "refs/remotes/origin/${ "$" }{BRANCH}"' --name "switch" --export BRANCH "$BRANCH" --status "$STATUS" --terminal false || STATUS=false
@@ -296,7 +294,7 @@
                                                                                                                                                                                             while IFS= read -r CHECK
                                                                                                                                                                                             do
                                                                                                                                                                                                 # shellcheck disable=SC2016
-                                                                                                                                                                                                execute --command 'check' --name "$CHECK" --export CHECK "$CHECK" --status "$STATUS" --terminal false | yq eval --prettyPrint '[ . ]' || STATUS=false
+                                                                                                                                                                                                execute --command 'check' --name "$CHECK" --export CHECK "$CHECK" --status "$STATUS" --terminal false | jq '[ . ]' || STATUS=false
                                                                                                                                                                                             done < <( nix eval --json .#lib.checks | jq -r 'keys[]' )
                                                                                                                                                                                             SSH=${ pkgs.openssh }/bin/ssh
                                                                                                                                                                                             # shellcheck disable=SC2016
@@ -369,7 +367,7 @@
                                                                                                                                                     mapper =
                                                                                                                                                         name : value :
                                                                                                                                                             ''
-                                                                                                                                                                jq '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | yq eval --prettyPrint '[.]'
+                                                                                                                                                                jq '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq '[ . ]'
                                                                                                                                                             '' ;
                                                                                                                                                     in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
                                                                                                                                         }
