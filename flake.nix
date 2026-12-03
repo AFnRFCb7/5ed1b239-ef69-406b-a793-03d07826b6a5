@@ -212,6 +212,7 @@
                                                                                                                         name = "launch" ;
                                                                                                                         runtimeInputs =
                                                                                                                             [
+                                                                                                                                pkgs.jq
                                                                                                                                 (
                                                                                                                                     pkgs.writeShellApplication
                                                                                                                                         {
