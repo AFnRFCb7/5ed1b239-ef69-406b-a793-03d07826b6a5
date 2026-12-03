@@ -413,7 +413,7 @@
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    launch | jq --slurp '[.]'
+                                                                                                    launch
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
