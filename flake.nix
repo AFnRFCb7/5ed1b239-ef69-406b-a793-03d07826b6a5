@@ -373,7 +373,7 @@
                                                                                                                                                     mapper =
                                                                                                                                                         name : value :
                                                                                                                                                             ''
-                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq --sort-keys '[ . ]'
+                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository
                                                                                                                                                             '' ;
                                                                                                                                                     in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
                                                                                                                                         }
@@ -402,14 +402,14 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate | jq '[ . ]'
+                                                                                                                                iterate
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    launch | jq '[.]'
+                                                                                                    launch
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
