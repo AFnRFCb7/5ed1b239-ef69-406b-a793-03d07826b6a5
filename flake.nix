@@ -396,10 +396,7 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                while proceed
-                                                                                                                                do
-                                                                                                                                    iterate
-                                                                                                                                done
+                                                                                                                                iterate
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
