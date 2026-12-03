@@ -206,6 +206,7 @@
                                                                                                         [
                                                                                                             execute
                                                                                                             pkgs.coreutils
+                                                                                                            pkgs.jq
                                                                                                             (
                                                                                                                 pkgs.writeShellApplication
                                                                                                                     {
