@@ -286,7 +286,7 @@
                                                                                                                                                                                             then
                                                                                                                                                                                                 STATUS=true
                                                                                                                                                                                                 # shellcheck disable=SC2016
-                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --sort-keys '{ "bootstrap" : . }' || STATUS=false
                                                                                                                                                                                             fi
                                                                                                                                                                                             # shellcheck disable=SC2016
                                                                                                                                                                                             execute --command 'git switch --detach "refs/remotes/origin/${ "$" }{BRANCH}"' --name "switch" --export BRANCH "$BRANCH" --status "$STATUS" --terminal false || STATUS=false
@@ -398,7 +398,7 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate
+                                                                                                                                iterate | jq '[ . ]'
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
