@@ -409,7 +409,7 @@
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    launch
+                                                                                                    launch | jq '[.]'
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
