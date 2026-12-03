@@ -286,6 +286,7 @@
                                                                                                                                                                                             if [[ "$STATUS" == false ]]
                                                                                                                                                                                             then
                                                                                                                                                                                                 STATUS=true
+
                                                                                                                                                                                                 # shellcheck disable=SC2016
                                                                                                                                                                                                 execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --sort-keys '{ "bootstrap" : . }' || STATUS=false
                                                                                                                                                                                             fi
