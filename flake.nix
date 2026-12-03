@@ -144,6 +144,7 @@
                                                                                                                                     ;;
                                                                                                                             esac
                                                                                                                         done
+                                                                                                                        EXIT_CODE=0
                                                                                                                         EXPORTS_JSON="$( jq --null-input --sort-keys --args '$ARGS.positional | map(capture("^(?<name>[^=]+)=(?<value>.*)$") | { (.name) : .value } ) | add // {}' "${ "$" }{exports[@]}" )"
                                                                                                                         if [[ "$STATUS" == true ]]
                                                                                                                         then
@@ -349,7 +350,7 @@
                                                                                                                                                                         SUCCESS="$( jq --raw-output --sort-keys '.value.branch.success' "$JSON" )"
                                                                                                                                                                         FAILURE="$( jq --raw-output --sort-keys '.value.branch.failure' "$JSON" )"
                                                                                                                                                                         # shellcheck disable=SC2016
-                                                                                                                                                                        execute --command 'git fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*"' --name "fetch" --export PREPARATION "$PREPARATION" --status "$STATUS" terminal false || STATUS=false
+                                                                                                                                                                        execute --command 'git fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*"' --name "fetch" --export PREPARATION "$PREPARATION" --status "$STATUS" --terminal false || STATUS=false
                                                                                                                                                                         BRANCHES_JSON="{}"
                                                                                                                                                                         while IFS= read -r BRANCH
                                                                                                                                                                         do
