@@ -406,12 +406,7 @@
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    if [[ -e "${ config.promoter.directory }" ]]
-                                                                                                    then
-                                                                                                        exit 1
-                                                                                                    fi
-                                                                                                    mkdir --parents "${ config.promoter.directory }"
-                                                                                                    nohup launch >> "${ config.promoter.directory }/error.log" 2>&1 &
+                                                                                                    launch
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
