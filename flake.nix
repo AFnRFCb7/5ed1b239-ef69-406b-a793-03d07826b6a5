@@ -90,7 +90,7 @@
                                                                                                         pkgs.writeShellApplication
                                                                                                             {
                                                                                                                 name = "execute" ;
-                                                                                                                runtimeInputs = [ pkgs.bash pkgs.coreutils pkgs.jq ] ;
+                                                                                                                runtimeInputs = [ pkgs.bash pkgs.coreutils jq ] ;
                                                                                                                 text =
                                                                                                                     ''
                                                                                                                         exports=()
@@ -262,25 +262,48 @@
                                                                                                                         fi
                                                                                                                     '' ;
                                                                                                             } ;
+                                                                                                    jq =
+                                                                                                        pkgs.writeShellApplication
+                                                                                                            {
+                                                                                                                name = "jq" ;
+                                                                                                                runtimeInputs = [ pkgs.coreutils jq ] ;
+                                                                                                                text =
+                                                                                                                    ''
+                                                                                                                        INPUT="$( mktemp )"
+                                                                                                                        trap 'rm -f "$INPUT"' EXIT                                                                                                    
+                                                                                                                        cat > "$INPUT"                                                                                                    
+                                                                                                                        if jq "$@" < "$INPUT"
+                                                                                                                        then
+                                                                                                                            exit 0
+                                                                                                                        else
+                                                                                                                            STATUS="$?"
+                                                                                                                            echo "jq failed (exit $STATUS)" >&2
+                                                                                                                            echo "Arguments: $*" >&2
+                                                                                                                            echo "Input:" >&2
+                                                                                                                            cat -n "$INPUT" >&2
+                                                                                                                            exit "$STATUS"
+                                                                                                                        fi                                                                                                                   
+                                                                                                                    '' ;
+                                                                                                            } ;
                                                                                                     in
                                                                                                         [
                                                                                                             execute
                                                                                                             pkgs.coreutils
-                                                                                                            pkgs.jq
+                                                                                                            jq
                                                                                                             (
                                                                                                                 pkgs.writeShellApplication
                                                                                                                     {
                                                                                                                         name = "launch" ;
                                                                                                                         runtimeInputs =
                                                                                                                             [
-                                                                                                                                pkgs.jq
+                                                                                                                                jq
                                                                                                                                 (
                                                                                                                                     pkgs.writeShellApplication
                                                                                                                                         {
                                                                                                                                             name = "iterate" ;
                                                                                                                                             runtimeInputs =
                                                                                                                                                 [
-                                                                                                                                                    pkgs.jq
+                                                                                                                                                    jq
                                                                                                                                                     (
                                                                                                                                                         pkgs.writeShellApplication
                                                                                                                                                             {
@@ -289,7 +312,7 @@
                                                                                                                                                                     [
                                                                                                                                                                         pkgs.coreutils
                                                                                                                                                                         pkgs.git
-                                                                                                                                                                        pkgs.jq
+                                                                                                                                                                        jq
                                                                                                                                                                         pkgs.yq-go
                                                                                                                                                                         (
                                                                                                                                                                             pkgs.writeShellApplication
@@ -300,7 +323,7 @@
                                                                                                                                                                                             execute
                                                                                                                                                                                             pkgs.coreutils
                                                                                                                                                                                             pkgs.git
-                                                                                                                                                                                            pkgs.jq
+                                                                                                                                                                                            jq
                                                                                                                                                                                             pkgs.nix
                                                                                                                                                                                             (
                                                                                                                                                                                                 pkgs.writeShellApplication
@@ -330,7 +353,7 @@
                                                                                                                                                                                                 pkgs.writeShellApplication
                                                                                                                                                                                                     {
                                                                                                                                                                                                         name = "check" ;
-                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.git pkgs.jq pkgs.nix ] ;
+                                                                                                                                                                                                        runtimeInputs = [ execute pkgs.coreutils pkgs.git jq pkgs.nix ] ;
                                                                                                                                                                                                         text =
                                                                                                                                                                                                             ''
                                                                                                                                                                                                                 : "${ "$" }{CHECK:?CHECK must be exported by the calling script}"
