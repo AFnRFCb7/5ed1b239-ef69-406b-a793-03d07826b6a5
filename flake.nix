@@ -403,6 +403,13 @@
                                                                                                                                                                         WORK_DIRECTORY="$( mktemp --directory "${ config.promoter.directory }/temporary/XXXXXXXX" )"
                                                                                                                                                                         trap 'rm --recursive --force "$WORK_DIRECTORY"' EXIT
                                                                                                                                                                         cd "$WORK_DIRECTORY"
+                                                                                                                                                                        execute --command 'git init' --name "pre-init" --output "text" --status" "$STATUS --terminal false || STATUS=false
+                                                                                                                                                                        cat ${ ./machine.nix } > flake.nix
+                                                                                                                                                                        execute --command 'git add flake.nix' --name "add machine flake" --output "text" --status "$STATUS" --terminal false || STATUS=false
+
+                                                                                                                                                                        execute --command 'mkdir --parents module' --name "make module" --output "text" --status "$STATUS" --terminal false || STATUS=false
+                                                                                                                                                                        cd module
+
                                                                                                                                                                         execute --command 'git init' --name "init" --output "text" --status "$STATUS" --terminal false || STATUS=false
                                                                                                                                                                         SSH_COMMAND="$( jq --raw-output --sort-keys '.value.committer["ssh-command"]' "$JSON" )"
                                                                                                                                                                         # shellcheck disable=SC2016
