@@ -207,6 +207,7 @@
                                                                                                                                         "status" : $STATUS
                                                                                                                                     }'
                                                                                                                             else if [[ "$OUTPUT" == "json" ]]
+                                                                                                                            then
                                                                                                                                 STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
                                                                                                                                 jq \
                                                                                                                                     --null-input \
