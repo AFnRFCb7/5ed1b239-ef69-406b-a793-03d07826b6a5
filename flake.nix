@@ -208,6 +208,7 @@
                                                                                                                                     }'
                                                                                                                             else
                                                                                                                                 STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
+                                                                                                                                echo "$STANDARD_OUTPUT" >&2
                                                                                                                                 jq \
                                                                                                                                     --null-input \
                                                                                                                                     --sort-keys \
@@ -416,12 +417,9 @@
                                                                                                                                                                             export BRANCH
                                                                                                                                                                             # shellcheck disable=SC2016
                                                                                                                                                                             RESULT="$( execute --command "branch" --name "$BRANCH" --output "json" --export BRANCH "$BRANCH" --export SUCCESS "$SUCCESS" --export FAILURE "$FAILURE" --export PREPARATION "$PREPARATION" --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --slurp '.' )" || STATUS=false
-                                                                                                                                                                            printf '1 RESULT=%s\n' "$RESULT" >&2
-                                                                                                                                                                            printf '1 BRANCHES_JSON=%s\n' "$BRANCHES_JSON" >&2
                                                                                                                                                                             BRANCHES_JSON="$( jq --null-input --sort-keys --arg branch "$BRANCH" --argjson RESULT "$RESULT" --argjson branches "$BRANCHES_JSON" '$branches + { ($branch): [ $RESULT ] }' )"
                                                                                                                                                                         done < <( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" | sort )
                                                                                                                                                                         printf '2 BRANCHES_JSON=%s\n' "$BRANCHES_JSON" >&2
-                                                                                                                                                                        jq --null-input --sort-keys --argjson BRANCHES "$BRANCHES_JSON" '{ "branches" : $BRANCHES }'
                                                                                                                                                                     '' ;
                                                                                                                                                             }
                                                                                                                                                     )
