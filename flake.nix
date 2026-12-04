@@ -297,6 +297,7 @@
                                                                                                                                 echo "Input:" >&2
                                                                                                                                 cat -n "$INPUT" >&2
                                                                                                                                 exit "$STATUS"
+                                                                                                                            fi
                                                                                                                         fi
                                                                                                                     '' ;
                                                                                                             } ;
