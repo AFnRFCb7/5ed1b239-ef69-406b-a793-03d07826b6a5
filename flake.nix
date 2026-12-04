@@ -194,10 +194,6 @@
                                                                                                                         else
                                                                                                                             jq --null-input --sort-keys --arg COMMAND "$COMMAND" --argjson EXPORTS "$EXPORTS_JSON" --arg NAME "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
                                                                                                                         fi
-                                                                                                                        if [[ "$TERMINAL" == false ]]
-                                                                                                                        then
-                                                                                                                            echo ','
-                                                                                                                        fi
                                                                                                                         if [[ "$TERMINAL" == true ]] && [[ "$STATUS" == false ]]
                                                                                                                         then
                                                                                                                             exit 9
