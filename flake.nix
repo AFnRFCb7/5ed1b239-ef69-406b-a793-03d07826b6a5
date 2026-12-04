@@ -486,7 +486,6 @@
                                                                                                                                                                         SSH=${ pkgs.openssh }
                                                                                                                                                                         # shellcheck disable=SC2016
                                                                                                                                                                         execute --command 'git -C module fetch origin "+refs/heads/$PREPARATION*:refs/remotes/origin/$PREPARATION*"' --name "fetch" --output "text" --export SSH "$SSH" --export PREPARATION "$PREPARATION" --status "$STATUS" --terminal false || STATUS=false
-                                                                                                                                                                        echo ','
                                                                                                                                                                         BRANCHES_JSON="{}"
                                                                                                                                                                         while IFS= read -r BRANCH
                                                                                                                                                                         do
