@@ -566,7 +566,7 @@
                             in
                                 {
                                     check = check ;
-                                    checks = system : runNixOSText : { easy = check system runNixOSTest { pass = true ; } ; } ;
+                                    checks = system : runNixOSTest : { easy = check system runNixOSTest { pass = true ; } ; } ;
                                     implementation = output implementation ;
                                 } ;
             } ;
