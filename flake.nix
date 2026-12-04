@@ -120,7 +120,7 @@
                                                                                                                                     then
                                                                                                                                         exit 9
                                                                                                                                     fi
-                                                                                                                                    NAME="$2"
+                                                                                                                                    NAME_="$2"
                                                                                                                                     shift 2
                                                                                                                                     ;;
                                                                                                                                 --output)
@@ -188,7 +188,8 @@
                                                                                                                                     --argjson ELAPSED "$ELAPSED" \
                                                                                                                                     --argjson EXIT_CODE "$EXIT_CODE" \
                                                                                                                                     --argjson EXPORTS "$EXPORTS_JSON" \
-                                                                                                                                    --arg NAME "$NAME" \
+                                                                                                                                    --arg NAME "$NAME_" \
+                                                                                                                                    --arg OUTPUT "$OUTPUT" \
                                                                                                                                     --rawfile STANDARD_ERROR "$STANDARD_ERROR_FILE" \
                                                                                                                                     --rawfile STANDARD_OUTPUT "$STANDARD_OUTPUT_FILE" \
                                                                                                                                     --argjson STATUS "$STATUS" \
@@ -200,9 +201,10 @@
                                                                                                                                         "elapsed" : $ELAPSED ,
                                                                                                                                         "exports" : $EXPORTS ,
                                                                                                                                         "name" : $NAME ,
+                                                                                                                                        "output" : $OUTPUT ,
                                                                                                                                         "standard-error" : $STANDARD_ERROR ,
                                                                                                                                         "standard-output" : $STANDARD_OUTPUT ,
-                                                                                                                                        "status" : $STATUS
+                                                                                                                                        "status" :93a30b95-232d-481c-a901-fc3efa895ee3 $STATUS
                                                                                                                                     }'
                                                                                                                             else
                                                                                                                                 STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
@@ -215,7 +217,8 @@
                                                                                                                                     --argjson ELAPSED "$ELAPSED" \
                                                                                                                                     --argjson EXIT_CODE "$EXIT_CODE" \
                                                                                                                                     --argjson EXPORTS "$EXPORTS_JSON" \
-                                                                                                                                    --arg NAME "$NAME" \
+                                                                                                                                    --arg NAME "$NAME_" \
+                                                                                                                                    --arg OUTPUT "$OUTPUT" \
                                                                                                                                     --rawfile STANDARD_ERROR "$STANDARD_ERROR_FILE" \
                                                                                                                                     --argjson STANDARD_OUTPUT "$STANDARD_OUTPUT" \
                                                                                                                                     --argjson STATUS "$STATUS" \
@@ -227,6 +230,7 @@
                                                                                                                                         "elapsed" : $ELAPSED ,
                                                                                                                                         "exports" : $EXPORTS ,
                                                                                                                                         "name" : $NAME ,
+                                                                                                                                        "output" : $OUTPUT ,
                                                                                                                                         "standard-error" : $STANDARD_ERROR ,
                                                                                                                                         "standard-output" : $STANDARD_OUTPUT ,
                                                                                                                                         "status" : $STATUS
@@ -234,7 +238,15 @@
                                                                                                                             fi
                                                                                                                             rm "$STANDARD_ERROR" "$STANDARD_OUTPUT"
                                                                                                                         else
-                                                                                                                            jq --null-input --sort-keys --arg COMMAND "$COMMAND" --argjson EXPORTS "$EXPORTS_JSON" --arg NAME "$NAME" --argjson STATUS "$STATUS" '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
+                                                                                                                            jq \
+                                                                                                                                --null-input \
+                                                                                                                                --sort-keys \
+                                                                                                                                --arg COMMAND "$COMMAND" \
+                                                                                                                                --argjson EXPORTS "$EXPORTS_JSON" \
+                                                                                                                                --arg NAME "$NAME_" \
+                                                                                                                                --arg OUTPUT "$OUTPUT" \
+                                                                                                                                --argjson STATUS "$STATUS" \
+                                                                                                                                '{ "command" : $COMMAND , "exports" : $EXPORTS , "name" : $NAME , "status" : $STATUS }'
                                                                                                                         fi
                                                                                                                         if [[ "$TERMINAL" == true ]] && [[ "$STATUS" == false ]]
                                                                                                                         then
