@@ -266,7 +266,7 @@
                                                                                                         pkgs.writeShellApplication
                                                                                                             {
                                                                                                                 name = "jq" ;
-                                                                                                                runtimeInputs = [ pkgs.coreutils jq ] ;
+                                                                                                                runtimeInputs = [ pkgs.coreutils pkgs.jq ] ;
                                                                                                                 text =
                                                                                                                     ''
                                                                                                                         INPUT="$( mktemp )"
