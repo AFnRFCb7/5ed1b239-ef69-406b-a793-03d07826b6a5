@@ -290,7 +290,7 @@
                                                                                                                                                                                             then
                                                                                                                                                                                                 STATUS=true
                                                                                                                                                                                                 # shellcheck disable=SC2016
-                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --slurp --sort-keys '{ "bootstrap" : [.] }' || STATUS=false
+                                                                                                                                                                                                execute --command 'bootstrap' --name bootstrap --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --sort-keys '{ "bootstrap" : [.] }' || STATUS=false
                                                                                                                                                                                             fi
                                                                                                                                                                                             # shellcheck disable=SC2016
                                                                                                                                                                                             execute --command 'git switch --detach "refs/remotes/origin/${ "$" }{BRANCH}"' --name "switch" --export BRANCH "$BRANCH" --status "$STATUS" --terminal false || STATUS=false
@@ -300,7 +300,7 @@
                                                                                                                                                                                             while IFS= read -r CHECK
                                                                                                                                                                                             do
                                                                                                                                                                                                 # shellcheck disable=SC2016
-                                                                                                                                                                                                RESULT="$( execute --command 'check' --name "$CHECK" --export CHECK "$CHECK" --status "$STATUS" --terminal false | jq --slurp '[.]' )" || STATUS=false
+                                                                                                                                                                                                RESULT="$( execute --command 'check' --name "$CHECK" --export CHECK "$CHECK" --status "$STATUS" --terminal false | jq '.' )" || STATUS=false
                                                                                                                                                                                                 CHECKS_JSON="$( jq --null-input --sort-keys --arg check "$CHECK" --argjson RESULT "$RESULT" --argjson checks "$CHECKS_JSON" '$checks + { ($check): [ $RESULT ] }' )"
                                                                                                                                                                                             done < <( nix eval --json .#lib.checks | jq -r 'keys[]' | sort )
                                                                                                                                                                                             jq --null-input --sort-keys --argjson CHECKS "$CHECKS_JSON" '{ "checks" : $CHECKS }'
@@ -361,7 +361,7 @@
                                                                                                                                                                         do
                                                                                                                                                                             export BRANCH
                                                                                                                                                                             # shellcheck disable=SC2016
-                                                                                                                                                                            RESULT="$( execute --command "branch" --name "$BRANCH" --export BRANCH "$BRANCH" --export SUCCESS "$SUCCESS" --export FAILURE "$FAILURE" --export PREPARATION "$PREPARATION" --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq --slurp '[.]' )" || STATUS=false
+                                                                                                                                                                            RESULT="$( execute --command "branch" --name "$BRANCH" --export BRANCH "$BRANCH" --export SUCCESS "$SUCCESS" --export FAILURE "$FAILURE" --export PREPARATION "$PREPARATION" --export TARGET "$TARGET" --status "$STATUS" --terminal false | jq -'.' )" || STATUS=false
                                                                                                                                                                             BRANCHES_JSON="$( jq --null-input --sort-keys --arg branch "$BRANCH" --argjson RESULT "$RESULT" --argjson branches "$BRANCHES_JSON" '$branches + { ($branch): [ $RESULT ] }' )"
                                                                                                                                                                         done < <( git for-each-ref --format='%(refname:strip=3)' "refs/remotes/origin/$PREPARATION*" | sort )
                                                                                                                                                                         jq --null-input --sort-keys --argjson BRANCHES "$BRANCHES_JSON" '{ "branches" : $BRANCHES }'
@@ -374,7 +374,7 @@
                                                                                                                                                     mapper =
                                                                                                                                                         name : value :
                                                                                                                                                             ''
-                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq --slurp '[.]'
+                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq '.'
                                                                                                                                                             '' ;
                                                                                                                                                     in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
                                                                                                                                         }
@@ -403,14 +403,14 @@
                                                                                                                             ] ;
                                                                                                                         text =
                                                                                                                             ''
-                                                                                                                                iterate | jq --slurp '[.]'
+                                                                                                                                iterate | jq '.'
                                                                                                                             '' ;
                                                                                                                     }
                                                                                                             )
                                                                                                         ] ;
                                                                                             text =
                                                                                                 ''
-                                                                                                    launch | jq --slurp '[.]'
+                                                                                                    launch | jq '.'
                                                                                                 '' ;
                                                                                         } ;
                                                                                 type = lib.types.package ;
