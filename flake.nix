@@ -269,7 +269,7 @@
                                                                                                                 runtimeInputs = [ pkgs.coreutils pkgs.jq ] ;
                                                                                                                 text =
                                                                                                                     ''
-                                                                                                                        if [[ "$#" -lt 2 ]]
+                                                                                                                        if [[ ! -t 0 ]]
                                                                                                                         then
                                                                                                                             INPUT="$( mktemp )"
                                                                                                                             trap 'rm -f "$INPUT"' EXIT
