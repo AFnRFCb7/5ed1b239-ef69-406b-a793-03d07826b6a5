@@ -269,20 +269,35 @@
                                                                                                                 runtimeInputs = [ pkgs.coreutils pkgs.jq ] ;
                                                                                                                 text =
                                                                                                                     ''
-                                                                                                                        INPUT="$( mktemp )"
-                                                                                                                        trap 'rm -f "$INPUT"' EXIT                                                                                                    
-                                                                                                                        cat > "$INPUT"                                                                                                    
-                                                                                                                        if jq "$@" < "$INPUT"
+                                                                                                                        if [[ "$#" -lt 2 ]]
                                                                                                                         then
-                                                                                                                            exit 0
+                                                                                                                            INPUT="$( mktemp )"
+                                                                                                                            trap 'rm -f "$INPUT"' EXIT
+                                                                                                                            cat > "$INPUT"
+                                                                                                                            if jq "$@" < "$INPUT"
+                                                                                                                            then
+                                                                                                                                exit 0
+                                                                                                                            else
+                                                                                                                                STATUS="$?"
+                                                                                                                                echo "jq failed (exit $STATUS)" >&2
+                                                                                                                                echo "Arguments: $*" >&2
+                                                                                                                                echo "INPUT: $INPUT" >&2
+                                                                                                                                echo "Input:" >&2
+                                                                                                                                cat -n "$INPUT" >&2
+                                                                                                                                exit "$STATUS"
+                                                                                                                            fi
                                                                                                                         else
-                                                                                                                            STATUS="$?"
-                                                                                                                            echo "jq failed (exit $STATUS)" >&2
-                                                                                                                            echo "Arguments: $*" >&2
-                                                                                                                            echo "Input:" >&2
-                                                                                                                            cat -n "$INPUT" >&2
-                                                                                                                            exit "$STATUS"
-                                                                                                                        fi                                                                                                                   
+                                                                                                                            if jq "$@" < "$INPUT"
+                                                                                                                            then
+                                                                                                                                exit 0
+                                                                                                                            else
+                                                                                                                                STATUS="$?"
+                                                                                                                                echo "jq failed (exit $STATUS)" >&2
+                                                                                                                                echo "Arguments: $*" >&2
+                                                                                                                                echo "Input:" >&2
+                                                                                                                                cat -n "$INPUT" >&2
+                                                                                                                                exit "$STATUS"
+                                                                                                                        fi
                                                                                                                     '' ;
                                                                                                             } ;
                                                                                                     in
