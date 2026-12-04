@@ -208,7 +208,6 @@
                                                                                                                                     }'
                                                                                                                             else
                                                                                                                                 STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
-                                                                                                                                echo "$STANDARD_OUTPUT" >&2
                                                                                                                                 jq \
                                                                                                                                     --null-input \
                                                                                                                                     --sort-keys \
