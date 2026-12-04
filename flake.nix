@@ -236,7 +236,7 @@
                                                                                                                                         "status" : $STATUS
                                                                                                                                     }'
                                                                                                                             fi
-                                                                                                                            rm "$STANDARD_ERROR" "$STANDARD_OUTPUT"
+                                                                                                                            rm "$STANDARD_ERROR_FILE" "$STANDARD_OUTPUT_FILE"
                                                                                                                         else
                                                                                                                             jq \
                                                                                                                                 --null-input \
