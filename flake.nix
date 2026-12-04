@@ -208,7 +208,12 @@
                                                                                                                                     }'
                                                                                                                             elif [[ "$OUTPUT" == "json" ]]
                                                                                                                             then
-                                                                                                                                STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
+                                                                                                                                if [[ -s "$STANDARD_OUTPUT_FILE" ]]
+                                                                                                                                then
+                                                                                                                                    STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
+                                                                                                                                else
+                                                                                                                                    STANDARD_OUTPUT='null'
+                                                                                                                                fi
                                                                                                                                 jq \
                                                                                                                                     --null-input \
                                                                                                                                     --sort-keys \
