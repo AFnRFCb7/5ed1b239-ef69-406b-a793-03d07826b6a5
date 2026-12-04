@@ -374,7 +374,7 @@
                                                                                                                                                     mapper =
                                                                                                                                                         name : value :
                                                                                                                                                             ''
-                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq '.'
+                                                                                                                                                                jq --sort-keys '.' ${ builtins.toFile "repository.json" ( builtins.toJSON { name = name ; value = value ; } ) } | repository | jq --slurp '.'
                                                                                                                                                             '' ;
                                                                                                                                                     in builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.promoter.polling ) ) ;
                                                                                                                                         }
