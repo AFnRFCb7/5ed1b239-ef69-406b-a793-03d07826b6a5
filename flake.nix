@@ -274,7 +274,7 @@
                                                                                                                             INPUT="$( mktemp )"
                                                                                                                             trap 'rm -f "$INPUT"' EXIT
                                                                                                                             cat > "$INPUT"
-                                                                                                                            if jq "$@" < "$INPUT"
+                                                                                                                            if ${ pkgs.jq }/bin/jq "$@" < "$INPUT"
                                                                                                                             then
                                                                                                                                 exit 0
                                                                                                                             else
@@ -287,7 +287,7 @@
                                                                                                                                 exit "$STATUS"
                                                                                                                             fi
                                                                                                                         else
-                                                                                                                            if jq "$@" < "$INPUT"
+                                                                                                                            if ${ pkgs.jq }/bin/jq "$@"
                                                                                                                             then
                                                                                                                                 exit 0
                                                                                                                             else
