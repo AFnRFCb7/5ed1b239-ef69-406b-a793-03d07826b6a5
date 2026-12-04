@@ -204,7 +204,7 @@
                                                                                                                                         "output" : $OUTPUT ,
                                                                                                                                         "standard-error" : $STANDARD_ERROR ,
                                                                                                                                         "standard-output" : $STANDARD_OUTPUT ,
-                                                                                                                                        "status" :93a30b95-232d-481c-a901-fc3efa895ee3 $STATUS
+                                                                                                                                        "status" : $STATUS
                                                                                                                                     }'
                                                                                                                             else
                                                                                                                                 STANDARD_OUTPUT="$( jq --sort-keys '.' "$STANDARD_OUTPUT_FILE" )"
@@ -380,7 +380,6 @@
                                                                                                                                                                         JSON="$( mktemp --suffix ".json" ${ config.promoter.directory }/temporary/XXXXXXXX )"
                                                                                                                                                                         jq --sort-keys '.' > "$JSON"
                                                                                                                                                                         NAME="$( jq --raw-output --sort-keys ".name" "$JSON" )"
-                                                                                                                                                                        echo "STATUS=$STATUS NAME=$NAME JSON=$JSON" >&2
                                                                                                                                                                         # shellcheck disable=SC2016
                                                                                                                                                                         execute --command 'mkdir --parents "${ config.promoter.directory }/polling/$NAME"' --name "mkdir" --output "text" --export NAME "$NAME" --status "$STATUS" --terminal false || STATUS=false
                                                                                                                                                                         cd "${ config.promoter.directory }/polling/$NAME"
