@@ -129,7 +129,7 @@
                                                                                                                                         exit 9
                                                                                                                                     fi
                                                                                                                                     OUTPUT="$2"
-                                                                                                                                    if [[ "$OUTPUT" != "text" ]] || [[ "$OUTPUT" != "json" ]]
+                                                                                                                                    if [[ "$OUTPUT" != "text" ]] && [[ "$OUTPUT" != "json" ]]
                                                                                                                                     then
                                                                                                                                         exit 9
                                                                                                                                     fi
